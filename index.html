@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قرآن پاک</title>
+
+    <style>
+        body {
+            font-family: "Noto Nastaliq Urdu", Arial, sans-serif;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+            padding: 20px;
+            color: #fff;
+            direction: rtl;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .box {
+            background: #fff;
+            color: #000;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        input {
+            width: 70%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.2);
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #1d2671;
+            color: #fff;
+            cursor: pointer;
+            margin-right: 5px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.4);
+        }
+
+        .ayah {
+            background: #f5f5f5;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .arabic {
+            font-size: 26px;
+            direction: rtl;
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        .urdu {
+            font-size: 18px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📖 قرآنِ پاک پڑھیں</h2>
+
+<div class="box">
+    <input type="number" id="surahInput" placeholder="سورہ نمبر درج کریں (1 تا 114)">
+    <button onclick="readQuran()">پڑھیں</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function readQuran() {
+    var surah = document.getElementById("surahInput").value;
+    var result = document.getElementById("result");
+
+    if (surah === "") {
+        result.innerHTML = "براہِ کرم سورہ نمبر درج کریں ❗";
+        return;
+    }
+
+    fetch("https://api.alquran.cloud/v1/surah/" + surah + "/editions/quran-uthmani,ur.junagarhi")
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(data) {
+            var arabic = data.data[0].ayahs;
+            var urdu = data.data[1].ayahs;
+
+            var html = "<h3>" + data.data[0].englishName + "</h3>";
+
+            for (var i = 0; i < arabic.length; i++) {
+                html += `
+                    <div class="ayah">
+                        <div class="arabic">${arabic[i].text}</div>
+                        <div class="urdu">${urdu[i].text}</div>
+                    </div>
+                `;
+            }
+
+            result.innerHTML = html;
+        })
+        .catch(function() {
+            result.innerHTML = "سورہ نہیں ملی ❌";
+        });
+}
+</script>
+
+</body>
+</html>
